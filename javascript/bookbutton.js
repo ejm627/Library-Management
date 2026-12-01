@@ -10,7 +10,7 @@
     let books = [];
 
     /* ----- storage ----- */
-    const getUser = () => localStorage.getItem(USER_KEY);
+    const getUser = () => localStorage.getItem(currentUser);
 
     function getSavedLoans() {
         try {
