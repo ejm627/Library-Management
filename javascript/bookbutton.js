@@ -3,12 +3,11 @@
 
     const LOAN_DAYS = 14;
     const BOOKS_URL = "../books.json";
-    const STORAGE_KEY = "studentLibraryBooks"; // same key as bookcard.js
+    const STORAGE_KEY = "studentLibraryBooks"; 
     const DAY = 24 * 60 * 60 * 1000;
 
     let books = [];
 
-    /* ----- storage ----- */
     // login.js saves these two values
     const getUser = () => localStorage.getItem("isLoggedIn") === "true"
         ? localStorage.getItem("currentUser")
@@ -31,7 +30,7 @@
         localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
     }
 
-    /* ----- login ----- */
+    /* login */
     function goToLogin(id) {
         location.href = "login.html?next=" + encodeURIComponent("book.html?id=" + id);
     }
@@ -50,7 +49,7 @@
         document.querySelector(".site-nav").append(button);
     }
 
-    /* ----- borrow and return ----- */
+    /* borrow and return */
     function borrowBook(id) {
         const user = getUser();
         if (!user) return goToLogin(id);
@@ -70,13 +69,12 @@
         if (!user) return goToLogin(id);
         const book = getBooks().find(b => b.id === id);
         if (book && book.borrowedBy === user) {
-            // clearing dueDate ends the deadline timer
             saveLoan(id, { available: true, borrowedBy: null, dueDate: null });
         }
         render();
     }
 
-    // The admin can return a book for any user.
+    // The admin can return a book for any user
     function adminReturnBook(id) {
         if (localStorage.getItem("isAdmin") !== "true") {
             location.href = "admin-login.html";
@@ -100,7 +98,7 @@
         return cell;
     }
 
-    /* ----- status and timer ----- */
+
     function getStatus(book) {
         if (!book.borrowedBy) return "available";
         return book.dueDate && Date.now() > Date.parse(book.dueDate) ? "overdue" : "borrowed";
@@ -120,7 +118,6 @@
         return "Due: " + date + " (" + (left >= 0 ? time + " left" : time + " overdue") + ")";
     }
 
-    /* ----- page building (textContent avoids injecting HTML) ----- */
     function makeElement(tag, text, className) {
         const element = document.createElement(tag);
         if (text) element.textContent = text;
@@ -181,7 +178,7 @@
         return days + "d " + hours + "h " + (minutes % 60) + "m";
     }
 
-    // Lists overdue books, with the oldest due date first.
+    // lists overdue books with the oldest due date first
     function renderOverdue(all) {
         const overdue = all
             .filter(book => getStatus(book) === "overdue")
