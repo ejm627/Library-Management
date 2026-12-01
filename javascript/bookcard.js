@@ -1,6 +1,6 @@
 
 
-const BOOK_STORAGE_KEY = 'readingRoomBooks';
+const BOOK_STORAGE_KEY = 'studentLibraryBooks';
 
 // Main collection containing every book.
 let books = [];
