@@ -1,13 +1,9 @@
-console.log("Hello Login!");
-
 if (localStorage.getItem('isLoggedIn') === 'true') {
     window.location.href = 'dashboard.html';
 }
 
 document.getElementById('login-button').addEventListener('click', function(e) {
     e.preventDefault();
-
-    console.log("Hello button!");
 
     const user = document.getElementById('username').value;
     const pass = document.getElementById('password').value;
