@@ -13,6 +13,7 @@
             <a class="site-title" href="index.html">Student Library</a>
             <nav class="site-nav" aria-label="Main navigation">
                 <a href="index.html" aria-current="page">Home</a>
+                <a href="pages/books.html">Browse Books</a>
                 <a href="pages/login.html">User Login</a>
                 <a href="pages/admin-login.html">Admin Login</a>
                 <a href="pages/dashboard.html">User Dashboard</a>
@@ -31,38 +32,11 @@
 
         <section aria-labelledby="collection-heading">
             <div class="page-heading">
-                <h2 id="collection-heading">Featured Books</h2>
+                <h2 id="collection-heading">All Books</h2>
                 <p class="muted">Select a book card to view its details.</p>
             </div>
 
-            <div class="book-grid">
-                <a class="book-card" href="pages/book.html">
-                    <div class="book-cover-placeholder">Book Cover Placeholder</div>
-                    <div class="book-card-content">
-                        <h3>The Hobbit</h3>
-                        <p class="muted">J.R.R. Tolkien</p>
-                        <span class="status status-available">Available</span>
-                    </div>
-                </a>
-
-                <a class="book-card" href="pages/book.html">
-                    <div class="book-cover-placeholder">Book Cover Placeholder</div>
-                    <div class="book-card-content">
-                        <h3>1984</h3>
-                        <p class="muted">George Orwell</p>
-                        <span class="status status-available">Available</span>
-                    </div>
-                </a>
-
-                <a class="book-card" href="pages/book.html">
-                    <div class="book-cover-placeholder">Book Cover Placeholder</div>
-                    <div class="book-card-content">
-                        <h3>The Great Gatsby</h3>
-                        <p class="muted">F. Scott Fitzgerald</p>
-                        <span class="status status-borrowed">Borrowed</span>
-                    </div>
-                </a>
-            </div>
+            <div class="book-grid" id="home-grid"></div>
         </section>
 
     </main>
@@ -70,5 +44,6 @@
     <footer class="site-footer">
         <p>Library Management System | CS 212 Project</p>
     </footer>
+    <script src="js/library.js"></script>
 </body>
 </html>

@@ -1,0 +1,171 @@
+    // home page: each whole card is a link to that book's details
+(function renderHome(container) {
+        container.replaceChildren(...getBooks().map(book => {
+            const status = getStatus(book);
+            const card = makeElement("a", "", "book-card is-" + status);
+            card.href = "pages/book.html?id=" + book.id;
+
+            const content = makeElement("div", "", "book-card-content");
+            content.append(
+                makeElement("h3", book.title),
+                makeElement("p", book.author, "muted"),
+                makeBadge(status)
+            );
+            card.append(makeCover(book, "book-cover-placeholder"), content);
+            return card;
+        }));
+    }
+
+    function renderDetail(container) {
+        const id = Number(new URLSearchParams(location.search).get("id"));
+        const book = getBooks().find(b => b.id === id);
+        const back = makeElement("a", "Back to Home", "button button-secondary");
+        back.href = "../index.html";
+
+        if (!book) {
+            container.replaceChildren(makeElement("div", "Book not found.", "notice"), back);
+            return;
+        }
+
+        document.title = book.title + " | Student Library";
+        const status = getStatus(book);
+        const info = makeElement("div", "", "book-detail-info");
+
+        const genre = makeElement("p");
+        genre.append(makeElement("strong", "Genre: "), book.genre.join(", "));
+        const availability = makeElement("p");
+        availability.append(makeElement("strong", "Availability: "), makeBadge(status));
+
+        const actions = makeElement("div", "", "actions");
+        actions.append(makeActionButton(book), back);
+
+        info.append(
+            makeElement("h2", book.title),
+            makeElement("p", "By " + book.author, "muted"),
+            genre,
+            availability,
+            makeElement("p", dueText(book), "due-info"),
+            makeElement("h3", "Summary"),
+            makeElement("p", book.description),
+            actions
+        );
+
+        const article = makeElement("article", "", "book-details is-" + status);
+        article.append(makeCover(book, "book-detail-cover"), info);
+        container.replaceChildren(article);
+    }
+
+    function renderCatalog(grid) {
+        grid.replaceChildren(...getBooks().map(book => {
+            const status = getStatus(book);
+            const card = makeElement("article", "", "book-card is-" + status);
+
+            const content = makeElement("div", "", "book-card-content");
+            content.append(
+                makeElement("h3", book.title),
+                makeElement("p", book.author, "muted"),
+                makeElement("p", book.genre.join(", ")),
+                makeBadge(status),
+                makeElement("p", dueText(book), "due-info"),
+                makeActionButton(book)
+            );
+            card.append(makeCover(book, "book-cover-placeholder"), content);
+            return card;
+        }));
+    }
+
+    function setText(id, value) {
+        document.getElementById(id).textContent = value;
+    }
+
+    function renderDashboard(list) {
+        const mine = getBooks().filter(b => !b.available && b.borrowedBy === getUser());
+        setText("stat-borrowed", mine.length);
+        setText("stat-overdue", mine.filter(b => getStatus(b) === "overdue").length);
+
+        list.replaceChildren(...mine.map(book => {
+            const status = getStatus(book);
+            const item = makeElement("article", "", "borrowed-item is-" + status);
+            const info = makeElement("div");
+            info.append(
+                makeElement("h3", book.title),
+                makeElement("p", book.author, "muted"),
+                makeElement("p", dueText(book), "due-info"),
+                makeBadge(status)
+            );
+            item.append(info, makeActionButton(book));
+            return item;
+        }));
+
+        if (!mine.length) {
+            list.append(makeElement("div", "You have no borrowed books.", "notice"));
+        }
+    }
+
+    function renderAdmin(body) {
+        const all = getBooks();
+        const free = all.filter(b => b.available).length;
+        setText("stat-total", all.length);
+        setText("stat-available", free);
+        setText("stat-borrowed", all.length - free);
+
+        body.replaceChildren(...all.map(book => {
+            const row = makeElement("tr");
+            const statusCell = makeElement("td");
+            statusCell.append(makeBadge(getStatus(book)));
+            row.append(
+                makeElement("td", book.title),
+                makeElement("td", book.author),
+                makeElement("td", book.genre.join(", ")),
+                statusCell
+            );
+            return row;
+        }));
+    }
+
+    const grid = document.getElementById("book-grid");
+    const list = document.getElementById("borrowed-list");
+    const table = document.getElementById("admin-books");
+
+    const home = document.getElementById("home-grid");
+    const detail = document.getElementById("book-detail");
+
+    function render() {
+        if (home) renderHome(home);
+        if (detail) renderDetail(detail);
+        if (grid) renderCatalog(grid);
+        if (list) renderDashboard(list);
+        if (table) renderAdmin(table);
+    }
+
+    async function start() {
+        const form = document.getElementById("login-form");
+        if (form) setUpLogin(form);
+        if (list && !getUser()) return goToLogin();
+        setUpLogout();
+
+        const target = grid || list || table || home || detail;
+        if (!target) return;
+
+        try {
+            const response = await fetch(BOOKS_URL);
+            if (!response.ok) throw new Error(response.status);
+            books = await response.json();
+        } catch (e) {
+            const message = "Could not load books.json. Run the site with a local server " +
+                "(such as VS Code Live Server) instead of double-clicking the file.";
+            (table ? table.closest(".table-wrap") : target)
+                .before(makeElement("div", message, "notice"));
+            return;
+        }
+
+        render();
+        setInterval(render, 60000);                  // updates timers and colors
+        window.addEventListener("storage", () => {   // sync other open tabs
+            if (list && !getUser()) return goToLogin();
+            render();
+        });
+    }
+
+    start();
+})();
