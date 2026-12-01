@@ -3,12 +3,11 @@
 
     const LOAN_DAYS = 14;
     const BOOKS_URL = "../books.json";
-    const STORAGE_KEY = "studentLibraryBooks"; // same key as bookcard.js
+    const STORAGE_KEY = "studentLibraryBooks"; 
     const DAY = 24 * 60 * 60 * 1000;
 
     let books = [];
 
-    /* ----- storage ----- */
     // login.js saves these two values
     const getUser = () => localStorage.getItem("isLoggedIn") === "true"
         ? localStorage.getItem("currentUser")
@@ -30,6 +29,7 @@
         localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
     }
 
+    /* login */
     function goToLogin(id) {
         location.href = "login.html?next=" + encodeURIComponent("book.html?id=" + id);
     }
@@ -48,6 +48,7 @@
         document.querySelector(".site-nav").append(button);
     }
 
+    /* borrow and return */
     function borrowBook(id) {
         const user = getUser();
         if (!user) return goToLogin(id);
@@ -67,13 +68,12 @@
         if (!user) return goToLogin(id);
         const book = getBooks().find(b => b.id === id);
         if (book && book.borrowedBy === user) {
-            // clearing dueDate ends the deadline timer
             saveLoan(id, { available: true, borrowedBy: null, dueDate: null });
         }
         render();
     }
 
-    // The admin can return a book for any user.
+    // The admin can return a book for any user
     function adminReturnBook(id) {
         if (localStorage.getItem("isAdmin") !== "true") {
             location.href = "admin-login.html";
@@ -96,6 +96,7 @@
         cell.append(button);
         return cell;
     }
+
 
     function getStatus(book) {
         if (!book.borrowedBy) return "available";
@@ -176,6 +177,7 @@
         return days + "d " + hours + "h " + (minutes % 60) + "m";
     }
 
+    // lists overdue books with the oldest due date first
     function renderOverdue(all) {
         const overdue = all
             .filter(book => getStatus(book) === "overdue")

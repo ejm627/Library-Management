@@ -267,9 +267,7 @@
         }
     }
 
-    // ---------- Search and sort ----------
-
-    // Ignore capital letters and accents, so "bronte" finds "Brontë".
+    // Ignore capital letters and accents, so "bronte" finds "Brontë"
     function simplify(text) {
         return String(text || '')
             .normalize('NFD')
@@ -278,7 +276,7 @@
             .trim();
     }
 
-    // "Jane Austen" becomes "Austen". Keeps names like "Le Guin" together.
+    // "Jane Austen" becomes "Austen" but keeps names like "Le Guin" together
     function lastName(author) {
         const words = String(author || '').trim().split(/\s+/);
         const prefixes = ['le', 'du', 'de', 'van', 'von'];
@@ -293,7 +291,7 @@
         return fields.some(field => simplify(field).includes(query));
     }
 
-    // Returns a new list, so the saved books keep their original order.
+    // Returns a new list, so the saved books keep their original order
     function getVisibleBooks() {
         const search = document.getElementById('book-search');
         const sort = document.getElementById('book-sort');
@@ -325,10 +323,7 @@
         if (sort) sort.addEventListener('change', update);
     }
 
-
-    // ---------- Book cards ----------
-
-    // Book cards on the home page, each with a button.
+    // Book cards on the home page, each with a button
     function renderCards(containerID) {
         const container = document.getElementById(containerID);
         if (!container) return;
@@ -349,7 +344,7 @@
     }
 
     function refresh() {
-        // The dashboard is only for logged-in users.
+        // The dashboard is only for logged-in users
         if (window.location.pathname.endsWith('/dashboard.html') &&
             !window.location.pathname.endsWith('/admin-dashboard.html') &&
             !getUser()) {
