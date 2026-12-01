@@ -494,6 +494,12 @@ function displayBookInformation() {
 
 
 
+// function getBooksOwnedByUser(user) {
+//     return books.filter(book => book.borrowedBy === user);
+// }
+
+
+
 document.addEventListener('DOMContentLoaded', async () => {
 
     console.log('Student Library JavaScript loaded.');
