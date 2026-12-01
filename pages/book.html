@@ -13,6 +13,7 @@
             <a class="site-title" href="../index.html">Student Library</a>
             <nav class="site-nav" aria-label="Main navigation">
                 <a href="../index.html">Home</a>
+                <a href="books.html">Browse Books</a>
                 <a href="login.html">User Login</a>
                 <a href="admin-login.html">Admin Login</a>
                 <a href="dashboard.html">User Dashboard</a>
@@ -24,52 +25,15 @@
 
         <section class="page-heading">
             <h2>Book Details</h2>
-            <p>Example individual book display page.</p>
         </section>
 
-        <article class="book-details">
-            <div class="book-detail-cover">
-                Book Cover Image Placeholder
-            </div>
-
-            <div class="book-detail-info">
-                <h2>The Hobbit</h2>
-                <p class="muted">By J.R.R. Tolkien</p>
-
-                <p><strong>Genre:</strong> Fantasy</p>
-                <p><strong>Availability:</strong>
-                    <span class="status status-available">Available</span>
-                </p>
-
-                <h3>Description</h3>
-                <p>
-                    Bilbo Baggins is drawn into an unexpected adventure with a group
-                    of dwarves seeking to reclaim their homeland and treasure.
-                    Replace this sample text with the description from the book data.
-                </p>
-
-                <div class="actions">
-                    <button type="button">Borrow Book</button>
-                    <a class="button button-secondary" href="../index.html">Back to Home</a>
-                </div>
-
-            </div>
-        </article>
+        <div id="book-detail"></div>
 
     </main>
 
     <footer class="site-footer">
         <p>Library Management System | CS 212 Project</p>
     </footer>
-</body>
-
-<head>
-    <title>Books</title>
-</head>
-<body>
-
-    <div id="book-container"></div>
-
-    <script src="javascript/bookbutton.js"></script>
+    <script src="../js/library.js"></script>
 </body>
 </html>
