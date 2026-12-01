@@ -23,7 +23,7 @@
             </nav>
         </div>
     </header>
-</html>
+
     <main>
 
         <button type="button" id="logout-button">Logout</button>
@@ -36,18 +36,17 @@
         <section class="dashboard-summary" aria-label="Borrowing summary">
             <div class="stat-card">
                 <span class="muted">Books Borrowed</span>
-                <strong>2</strong>
+                <strong id="stat-borrowed">0</strong>
             </div>
             <div class="stat-card">
                 <span class="muted">Overdue Books</span>
-                <strong>0</strong>
+                <strong id="stat-overdue">0</strong>
             </div>
         </section>
 
         <section>
             <h3 class="section-heading">Your Borrowed Books</h3>
-            <div class="borrowed-list" id="home-grid">
-            </div>
+            <div class="borrowed-list" id="borrowed-list"></div>
         </section>
 
     </main>
@@ -55,17 +54,8 @@
     <footer class="site-footer">
         <p>Library Management System | CS 212 Project</p>
     </footer>
+
+    <script src="../javascript/bookcard.js" defer></script>
+    <script src="../javascript/bookdetails.js" defer></script>
 </body>
-<head>
-    <title>Books</title>
-</head>
-<body>
-
-    <div id="book-container"></div>
-
-    <script src="/javascript/bookcard.js"></script>
-    <script src="/javascript/bookdetails.js"></script>
-    <script src="/javascript/logout.js"></script>
-</body> 
-
 </html>

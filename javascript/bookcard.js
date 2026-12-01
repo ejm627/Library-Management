@@ -1,5 +1,3 @@
-
-
 const BOOK_STORAGE_KEY = 'studentLibraryBooks';
 
 // Main collection containing every book.
@@ -179,7 +177,9 @@ function createBookCard(book) {
 
     const title = escapeHTML(book.title || 'Untitled Book');
     const author = escapeHTML(book.author || 'Unknown Author');
-    const genre = escapeHTML(book.genre || 'Uncategorized');
+    const genre = escapeHTML(
+        [].concat(book.genre || 'Uncategorized').join(', ')
+    );
     const description = escapeHTML(
         book.description || 'No description available.'
     );
@@ -187,10 +187,14 @@ function createBookCard(book) {
  
     const image = book.image || book.imageUrl || '';
 
+    // Pages inside the pages folder need different paths.
+    const inPages = window.location.pathname.includes('/pages/');
+    const imagePath = (inPages ? '../' : '') + image;
+
 
     const imageHTML = image
         ? `<img class="book-card-image"
-                src="${escapeHTML(image)}"
+                src="${escapeHTML(imagePath)}"
                 alt="Cover of ${title}"
                 loading="lazy"
                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
@@ -200,11 +204,14 @@ function createBookCard(book) {
         : `<div class="book-card-placeholder">${title}</div>`;
 
 
-    const detailsLink = `pages/book.html?id=${encodeURIComponent(book.id)}`;
+    const detailsLink =
+        `${inPages ? '' : 'pages/'}book.html?id=${encodeURIComponent(book.id)}`;
 
     return `
-        <a class="book-card ${statusClass}"
-           href="${detailsLink}">
+        <article class="book-card ${statusClass}"
+                 data-book-id="${escapeHTML(book.id)}">
+
+          <a class="book-card-link" href="${detailsLink}">
 
             <div class="book-card-cover">
                 ${imageHTML}
@@ -232,7 +239,9 @@ function createBookCard(book) {
 
             </div>
 
-        </a>
+          </a>
+
+        </article>
     `;
 
 }
@@ -324,6 +333,7 @@ function borrowBook(bookID, userName) {
 
     dueDate.setDate(dueDate.getDate() + 14);
 
+    book.available = false;
     book.borrowedBy = userName;
     book.dueDate = dueDate.toISOString();
 
@@ -356,6 +366,7 @@ function returnBook(bookID) {
 
     }
 
+    book.available = true;
     book.borrowedBy = null;
     book.dueDate = null;
 
@@ -511,6 +522,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     displayBookInformation();
 
     displayBookCards('home-grid');
+
+    // Tell bookdetails.js that the books are ready.
+    document.dispatchEvent(new Event('books-ready'));
 
     console.log('Student Library backend initialized.');
 

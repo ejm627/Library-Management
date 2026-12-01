@@ -22,9 +22,24 @@
             pagesPath + 'login.html?next=' + encodeURIComponent(next);
     }
 
+    function logOut() {
+        localStorage.removeItem('isLoggedIn');
+        localStorage.removeItem('currentUser');
+    }
+
+    // The dashboard already has a Logout button. Other pages get one
+    // added to the navigation bar while a user is logged in.
     function setUpLogout() {
         const nav = document.querySelector('.site-nav');
         let button = document.getElementById('logout-button');
+
+        if (button && !button.dataset.added) {
+            button.onclick = () => {
+                logOut();
+                window.location.href = pagesPath + 'login.html';
+            };
+            return;
+        }
 
         if (button) button.remove();
         if (!nav || !getUser()) return;
@@ -32,9 +47,9 @@
         button = makeElement('button', 'Log out (' + getUser() + ')');
         button.id = 'logout-button';
         button.type = 'button';
+        button.dataset.added = 'true';
         button.addEventListener('click', () => {
-            localStorage.removeItem('isLoggedIn');
-            localStorage.removeItem('currentUser');
+            logOut();
             refresh();
         });
         nav.append(button);
@@ -252,14 +267,36 @@
         }
     }
 
+    // Book cards on the home page and dashboard, each with a button.
+    function renderCards(containerID) {
+        const container = document.getElementById(containerID);
+        if (!container) return;
+
+        displayBookCards(containerID);
+
+        container.querySelectorAll('.book-card').forEach(card => {
+            const book = findBook(card.dataset.bookId);
+            if (book) card.append(makeActionButton(book));
+        });
+    }
+
     function refresh() {
+        // The dashboard is only for logged-in users.
+        if (window.location.pathname.endsWith('/dashboard.html') &&
+            !window.location.pathname.endsWith('/admin-dashboard.html') &&
+            !getUser()) {
+            window.location.href = 'login.html';
+            return;
+        }
+
         const details = document.getElementById('book-details');
         const list = document.getElementById('borrowed-list');
 
         setUpLogout();
         if (details) renderDetails(details);
         if (list) renderBorrowed(list);
-        if (document.getElementById('home-grid')) displayBookCards('home-grid');
+        renderCards('home-grid');
+        renderCards('book-container');
         startOrStopTimer();
     }
 
