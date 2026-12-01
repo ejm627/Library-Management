@@ -72,6 +72,29 @@
 
             </div>
 
+            <!-- Search and sort controls -->
+            <div class="book-tools">
+
+                <div class="search-field">
+                    <label for="book-search">Search books</label>
+                    <input type="search" id="book-search"
+                           placeholder="Title, author, or genre"
+                           autocomplete="off">
+                </div>
+
+                <div>
+                    <label for="book-sort">Sort by</label>
+                    <select id="book-sort">
+                        <option value="default">Original order</option>
+                        <option value="title">Title (A to Z)</option>
+                        <option value="author">Author last name (A to Z)</option>
+                    </select>
+                </div>
+
+            </div>
+
+            <p class="muted" id="result-count" role="status"></p>
+
             <!-- JavaScript inserts book cards into this container -->
             <div class="book-grid" id="home-grid"></div>
 

@@ -267,12 +267,80 @@
         }
     }
 
-    // Book cards on the home page and dashboard, each with a button.
+    // ---------- Search and sort ----------
+
+    // Ignore capital letters and accents, so "bronte" finds "Brontë".
+    function simplify(text) {
+        return String(text || '')
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .toLowerCase()
+            .trim();
+    }
+
+    // "Jane Austen" becomes "Austen". Keeps names like "Le Guin" together.
+    function lastName(author) {
+        const words = String(author || '').trim().split(/\s+/);
+        const prefixes = ['le', 'du', 'de', 'van', 'von'];
+        const twoWords = words.length > 1 &&
+            prefixes.includes(words[words.length - 2].toLowerCase());
+
+        return words.slice(twoWords ? -2 : -1).join(' ');
+    }
+
+    function matchesSearch(book, query) {
+        const fields = [book.title, book.author, ...[].concat(book.genre || [])];
+        return fields.some(field => simplify(field).includes(query));
+    }
+
+    // Returns a new list, so the saved books keep their original order.
+    function getVisibleBooks() {
+        const search = document.getElementById('book-search');
+        const sort = document.getElementById('book-sort');
+        const query = simplify(search ? search.value : '');
+        const order = sort ? sort.value : 'default';
+
+        const results = books.filter(book => matchesSearch(book, query));
+        const byTitle = (a, b) => a.title.localeCompare(b.title);
+
+        if (order === 'title') {
+            results.sort(byTitle);
+        } else if (order === 'author') {
+            results.sort((a, b) =>
+                lastName(a.author).localeCompare(lastName(b.author)) ||
+                String(a.author).localeCompare(String(b.author)) ||
+                byTitle(a, b));
+        }
+
+        return results;
+    }
+
+    function setUpSearchAndSort() {
+        const search = document.getElementById('book-search');
+        const sort = document.getElementById('book-sort');
+        const update = () => renderCards('home-grid');
+
+        // "input" runs on every keystroke.
+        if (search) search.addEventListener('input', update);
+        if (sort) sort.addEventListener('change', update);
+    }
+
+
+    // ---------- Book cards ----------
+
+    // Book cards on the home page, each with a button.
     function renderCards(containerID) {
         const container = document.getElementById(containerID);
         if (!container) return;
 
-        displayBookCards(containerID);
+        const results = getVisibleBooks();
+        displayBookCards(containerID, results);
+
+        const count = document.getElementById('result-count');
+        if (count) {
+            count.textContent =
+                `Showing ${results.length} of ${books.length} books`;
+        }
 
         container.querySelectorAll('.book-card').forEach(card => {
             const book = findBook(card.dataset.bookId);
@@ -300,6 +368,8 @@
         startOrStopTimer();
     }
 
+
+    setUpSearchAndSort();
 
     document.addEventListener('books-ready', refresh);
 
