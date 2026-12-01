@@ -537,3 +537,60 @@ input:focus-visible {
 .book-card-link:focus-visible {
     outline-offset: -3px;
 }
+
+/* ===== Search and sort ===== */
+
+.book-tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 12px;
+}
+
+.book-tools > div {
+    flex: 0 1 260px;
+}
+
+.book-tools > .search-field {
+    flex: 1 1 260px;
+}
+
+.book-tools label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: bold;
+}
+
+.book-tools input,
+.book-tools select {
+    width: 100%;
+    height: 46px;
+    margin: 0;
+    padding: 10px 12px;
+    background: white;
+    color: var(--primary);
+    border: var(--border);
+    border-radius: 6px;
+    font-size: 1rem;
+}
+
+.book-tools select:focus-visible {
+    outline: 2px solid #93c5fd;
+    outline-offset: 2px;
+}
+
+@media (max-width: 600px) {
+    .book-tools > div,
+    .book-tools > .search-field {
+        flex-basis: 100%;
+    }
+}
+
+#result-count {
+    margin-bottom: 16px;
+}
+
+/* Wide tables scroll sideways on small screens. */
+.table-wrap {
+    overflow-x: auto;
+}

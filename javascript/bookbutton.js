@@ -174,12 +174,52 @@
         document.getElementById(id).textContent = value;
     }
 
+    function overdueTime(dueDate) {
+        const minutes = Math.floor((Date.now() - Date.parse(dueDate)) / 60000);
+        const days = Math.floor(minutes / 1440);
+        const hours = Math.floor((minutes % 1440) / 60);
+        return days + "d " + hours + "h " + (minutes % 60) + "m";
+    }
+
+    // Lists overdue books, with the oldest due date first.
+    function renderOverdue(all) {
+        const overdue = all
+            .filter(book => getStatus(book) === "overdue")
+            .sort((a, b) => Date.parse(a.dueDate) - Date.parse(b.dueDate));
+
+        setText("stat-overdue", overdue.length);
+
+        const body = document.getElementById("overdue-books");
+        body.replaceChildren(...overdue.map(book => {
+            const row = makeElement("tr");
+            row.append(
+                makeElement("td", book.title),
+                makeElement("td", book.author),
+                makeElement("td", book.borrowedBy),
+                makeElement("td", new Date(book.dueDate).toLocaleString("en-US",
+                    { dateStyle: "medium", timeStyle: "short" })),
+                makeElement("td", overdueTime(book.dueDate)),
+                makeAdminReturnCell(book)
+            );
+            return row;
+        }));
+
+        if (!overdue.length) {
+            const row = makeElement("tr");
+            const cell = makeElement("td", "No overdue books.");
+            cell.colSpan = 6;
+            row.append(cell);
+            body.append(row);
+        }
+    }
+
     function renderAdmin(body) {
         const all = getBooks();
         const free = all.filter(b => !b.borrowedBy).length;
         setText("stat-total", all.length);
         setText("stat-available", free);
         setText("stat-borrowed", all.length - free);
+        renderOverdue(all);
 
         body.replaceChildren(...all.map(book => {
             const row = makeElement("tr");
