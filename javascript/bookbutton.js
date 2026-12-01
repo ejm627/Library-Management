@@ -13,7 +13,6 @@
         ? localStorage.getItem("currentUser")
         : null;
 
-    // saved books are used first; books.json supplies the starting list
     function getBooks() {
         try {
             const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
