@@ -7,7 +7,6 @@ document.getElementById('login-button').addEventListener('click', function(e) {
 
     const user = document.getElementById('admin-username').value;
     const pass = document.getElementById('admin-password').value;
-    const users = JSON.parse(localStorage.getItem('users')) || {};
     const message = document.getElementById('message');
 
     if (!user || !pass) {
