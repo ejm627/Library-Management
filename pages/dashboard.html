@@ -6,6 +6,11 @@
     <meta name="description" content="Campus Library Management System">
     <title>User Dashboard | Student Library</title>
     <link rel="stylesheet" href="../css/style.css">
+    <script>
+        if (localStorage.getItem('isLoggedIn') !== 'true') {
+        window.location.href = 'login.html';
+        }
+    </script>
 </head>
 <body>
     <header class="site-header">
