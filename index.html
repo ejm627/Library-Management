@@ -86,6 +86,42 @@
 
         </section>
 
+        <!-- Shown only when a user is logged in -->
+        <section id="borrowed-section" aria-labelledby="borrowed-heading" hidden>
+
+            <div class="page-heading">
+                <h2 id="borrowed-heading">My Borrowed Books</h2>
+            </div>
+
+            <div id="borrowed-list"></div>
+
+        </section>
+
+
+        <!-- Book collection -->
+        <section aria-labelledby="collection-heading">
+
+            <div class="page-heading">
+
+                <h2 id="collection-heading">
+                    All Books
+                </h2>
+
+                <p class="muted">
+                    Select a book card to view its details.
+                </p>
+
+            </div>
+
+            <!-- JavaScript inserts book cards into this container -->
+            <div class="book-grid" id="home-grid">
+
+                <p>Loading books...</p>
+
+            </div>
+
+        </section>
+
     </main>
 
 
@@ -96,8 +132,18 @@
 
     </footer>
 
+    <script src="javascript/bookcard.js" defer></script>
+    <script src="javascript/bookdetails.js" defer></script>
+    </main>
 
-    <!-- Load the book backend and card display functions -->
+
+    <footer class="site-footer">
+
+        <p>Library Management System | CS 212 Project</p>
+
+    </footer>
+
+
 <script src="javascript/bookcard.js" defer></script>
 </body>
 </html>
