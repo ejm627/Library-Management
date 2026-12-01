@@ -1,49 +1,107 @@
+
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <meta name="description" content="Library Management System">
+
     <title>Home | Student Library</title>
+
     <link rel="stylesheet" href="css/style.css">
 </head>
+
 <body>
+
+    <!-- Website navigation -->
     <header class="site-header">
+
         <div class="header-inner">
-            <a class="site-title" href="index.html">Student Library</a>
+
+            <a class="site-title" href="index.html">
+                Student Library
+            </a>
+
             <nav class="site-nav" aria-label="Main navigation">
+
                 <a href="index.html" aria-current="page">Home</a>
-                <a href="pages/books.html">Browse Books</a>
+
                 <a href="pages/login.html">User Login</a>
+
                 <a href="pages/admin-login.html">Admin Login</a>
+
                 <a href="pages/dashboard.html">User Dashboard</a>
+
                 <a href="pages/admin-dashboard.html">Admin Dashboard</a>
+
             </nav>
+
         </div>
+
     </header>
+
 
     <main>
 
+        <!-- Welcome section -->
         <section class="hero">
+
             <h2>Welcome to the Library</h2>
-            <p>Browse the collection, discover a new book, and keep track of the books you borrow.</p>
-            <a class="button" href="pages/login.html">User Login</a>
+
+            <p>
+                Browse the collection, discover a new book,
+                and keep track of the books you borrow.
+            </p>
+
+            <a class="button" href="pages/login.html">
+                User Login
+            </a>
+
         </section>
 
+
+        <!-- Book collection -->
         <section aria-labelledby="collection-heading">
+
             <div class="page-heading">
-                <h2 id="collection-heading">All Books</h2>
-                <p class="muted">Select a book card to view its details.</p>
+
+                <h2 id="collection-heading">
+                    All Books
+                </h2>
+
+                <p class="muted">
+                    Select a book card to view its details.
+                </p>
+
             </div>
 
-            <div class="book-grid" id="home-grid"></div>
+            <!-- JavaScript inserts book cards into this container -->
+            <div class="book-grid" id="home-grid">
+
+                <p>Loading books...</p>
+
+            </div>
+
         </section>
 
     </main>
 
+
+    <!-- Website footer -->
     <footer class="site-footer">
+
         <p>Library Management System | CS 212 Project</p>
+
     </footer>
 
+
+    <!-- Load the book backend and card display functions -->
+<script src="javascript/bookcard.js" defer></script>
 </body>
+</html>
+
+</body>
+
 </html>
