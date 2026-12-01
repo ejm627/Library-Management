@@ -14,7 +14,6 @@
         ? localStorage.getItem("currentUser")
         : null;
 
-    // saved books are used first; books.json supplies the starting list
     function getBooks() {
         try {
             const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
@@ -31,7 +30,6 @@
         localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
     }
 
-    /* ----- login ----- */
     function goToLogin(id) {
         location.href = "login.html?next=" + encodeURIComponent("book.html?id=" + id);
     }
@@ -50,7 +48,6 @@
         document.querySelector(".site-nav").append(button);
     }
 
-    /* ----- borrow and return ----- */
     function borrowBook(id) {
         const user = getUser();
         if (!user) return goToLogin(id);
@@ -100,7 +97,6 @@
         return cell;
     }
 
-    /* ----- status and timer ----- */
     function getStatus(book) {
         if (!book.borrowedBy) return "available";
         return book.dueDate && Date.now() > Date.parse(book.dueDate) ? "overdue" : "borrowed";
@@ -120,7 +116,6 @@
         return "Due: " + date + " (" + (left >= 0 ? time + " left" : time + " overdue") + ")";
     }
 
-    /* ----- page building (textContent avoids injecting HTML) ----- */
     function makeElement(tag, text, className) {
         const element = document.createElement(tag);
         if (text) element.textContent = text;
@@ -181,7 +176,6 @@
         return days + "d " + hours + "h " + (minutes % 60) + "m";
     }
 
-    // Lists overdue books, with the oldest due date first.
     function renderOverdue(all) {
         const overdue = all
             .filter(book => getStatus(book) === "overdue")
