@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 
@@ -68,19 +67,16 @@
                 </h2>
 
                 <p class="muted">
-                    Select a book card to view its details.
+                    Select a book card to view its details, or borrow it here.
                 </p>
 
             </div>
 
             <!-- JavaScript inserts book cards into this container -->
-            <div class="book-grid" id="home-grid">
-
-                <p>Loading books...</p>
-
-            </div>
+            <div class="book-grid" id="home-grid"></div>
 
         </section>
+
 
         <!-- Shown only when a user is logged in -->
         <section id="borrowed-section" aria-labelledby="borrowed-heading" hidden>
@@ -89,27 +85,7 @@
                 <h2 id="borrowed-heading">My Borrowed Books</h2>
             </div>
 
-            <div id="borrowed-list"></div>
-
-        </section>
-
-
-        <!-- Book collection -->
-        <section aria-labelledby="collection-heading">
-
-            <div class="page-heading">
-
-                <h2 id="collection-heading">
-                </h2>
-
-                <p class="muted">
-                </p>
-
-            </div>
-
-            <!-- JavaScript inserts book cards into this container -->
-            <div class="book-grid" id="home-grid">
-            </div>
+            <div class="borrowed-list" id="borrowed-list"></div>
 
         </section>
 
@@ -123,21 +99,10 @@
 
     </footer>
 
+
+    <!-- bookcard.js must load before bookdetails.js -->
     <script src="javascript/bookcard.js" defer></script>
     <script src="javascript/bookdetails.js" defer></script>
-    </main>
-
-
-    <footer class="site-footer">
-
-        <p>Library Management System | CS 212 Project</p>
-
-    </footer>
-
-
-<script src="javascript/bookcard.js" defer></script>
-</body>
-</html>
 
 </body>
 

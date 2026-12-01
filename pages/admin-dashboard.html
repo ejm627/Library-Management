@@ -30,21 +30,21 @@
 
         <section class="page-heading">
             <h2>Administrator Dashboard</h2>
-            <p>Library inventory overview. The entries below are sample records for the Phase 1 layout.</p>
+            <p>Library inventory overview.</p>
         </section>
 
         <section class="dashboard-summary" aria-label="Library statistics">
             <div class="stat-card">
                 <span class="muted">Total Books</span>
-                <strong>40</strong>
+                <strong id="stat-total">0</strong>
             </div>
             <div class="stat-card">
                 <span class="muted">Available</span>
-                <strong>39</strong>
+                <strong id="stat-available">0</strong>
             </div>
             <div class="stat-card">
                 <span class="muted">Borrowed</span>
-                <strong>1</strong>
+                <strong id="stat-borrowed">0</strong>
             </div>
         </section>
 
@@ -58,28 +58,10 @@
                             <th>Author</th>
                             <th>Genre</th>
                             <th>Status</th>
+                            <th>Return</th>
                         </tr>
                     </thead>
-                    <tbody>
-                        <tr>
-                            <td>The Hobbit</td>
-                            <td>J.R.R. Tolkien</td>
-                            <td>Fantasy</td>
-                            <td><span class="status status-available">Available</span></td>
-                        </tr>
-                        <tr>
-                            <td>1984</td>
-                            <td>George Orwell</td>
-                            <td>Science Fiction</td>
-                            <td><span class="status status-available">Available</span></td>
-                        </tr>
-                        <tr>
-                            <td>The Great Gatsby</td>
-                            <td>F. Scott Fitzgerald</td>
-                            <td>Classic</td>
-                            <td><span class="status status-borrowed">Borrowed</span></td>
-                        </tr>
-                    </tbody>
+                    <tbody id="admin-books"></tbody>
                 </table>
             </div>
         </section>
@@ -89,6 +71,7 @@
     <footer class="site-footer">
         <p>Library Management System | CS 212 Project</p>
     </footer>
-    <script src="/javascript/admin-logout.js"></script>
+    <script src="../javascript/bookbutton.js"></script>
+    <script src="../javascript/admin-logout.js"></script>
 </body>
 </html>

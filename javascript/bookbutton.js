@@ -3,66 +3,48 @@
 
     const LOAN_DAYS = 14;
     const BOOKS_URL = "../books.json";
-    const USER_KEY = "library.user";
-    const LOANS_KEY = "library.loans";
+    const STORAGE_KEY = "studentLibraryBooks"; // same key as bookcard.js
     const DAY = 24 * 60 * 60 * 1000;
 
     let books = [];
 
     /* ----- storage ----- */
-    const getUser = () => localStorage.getItem(currentUser);
+    // login.js saves these two values
+    const getUser = () => localStorage.getItem("isLoggedIn") === "true"
+        ? localStorage.getItem("currentUser")
+        : null;
 
-    function getSavedLoans() {
-        try {
-            return JSON.parse(localStorage.getItem(LOANS_KEY)) || {};
-        } catch (e) {
-            return {};
-        }
-    }
-
-    // books.json supplies the defaults; saved changes override them
+    // saved books are used first; books.json supplies the starting list
     function getBooks() {
-        const saved = getSavedLoans();
-        return books.map(book => ({ ...book, ...saved[book.id] }));
+        try {
+            const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+            if (Array.isArray(saved) && saved.length) return saved;
+        } catch (e) {
+            console.error("Could not read saved books:", e);
+        }
+        return books;
     }
 
     function saveLoan(id, changes) {
-        const saved = getSavedLoans();
-        saved[id] = changes;
-        localStorage.setItem(LOANS_KEY, JSON.stringify(saved));
+        const updated = getBooks().map(book =>
+            book.id === id ? { ...book, ...changes } : book);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
     }
 
     /* ----- login ----- */
-    function goToLogin() {
-        const page = location.pathname.split("/").pop();
-        location.href = "login.html?next=" + encodeURIComponent(page);
-    }
-
-    function setUpLogin(form) {
-        form.addEventListener("submit", event => {
-            event.preventDefault(); 
-            const username = form.elements.username.value.trim().toLowerCase();
-            const password = form.elements.password.value;
-            if (!username || !password) {
-                document.getElementById("login-error").textContent =
-                    "Enter both a username and a password.";
-                return;
-            }
-            localStorage.setItem(USER_KEY, username);
-
-            // only allow known pages as a redirect target
-            const next = new URLSearchParams(location.search).get("next");
-            location.href = next === "books.html" ? next : "dashboard.html";
-        });
+    function goToLogin(id) {
+        location.href = "login.html?next=" + encodeURIComponent("book.html?id=" + id);
     }
 
     function setUpLogout() {
         const user = getUser();
-        if (!user) return;
+        if (!user || document.getElementById("logout-button")) return;
         const button = makeElement("button", "Log out (" + user + ")");
+        button.id = "logout-button";
         button.type = "button";
         button.addEventListener("click", () => {
-            localStorage.removeItem(USER_KEY);
+            localStorage.removeItem("isLoggedIn");
+            localStorage.removeItem("currentUser");
             location.href = "login.html";
         });
         document.querySelector(".site-nav").append(button);
@@ -71,9 +53,9 @@
     /* ----- borrow and return ----- */
     function borrowBook(id) {
         const user = getUser();
-        if (!user) return goToLogin();
+        if (!user) return goToLogin(id);
         const book = getBooks().find(b => b.id === id);
-        if (book && book.available) {
+        if (book && !book.borrowedBy) {
             saveLoan(id, {
                 available: false,
                 borrowedBy: user,
@@ -85,7 +67,7 @@
 
     function returnBook(id) {
         const user = getUser();
-        if (!user) return goToLogin();
+        if (!user) return goToLogin(id);
         const book = getBooks().find(b => b.id === id);
         if (book && book.borrowedBy === user) {
             // clearing dueDate ends the deadline timer
@@ -94,9 +76,33 @@
         render();
     }
 
+    // The admin can return a book for any user.
+    function adminReturnBook(id) {
+        if (localStorage.getItem("isAdmin") !== "true") {
+            location.href = "admin-login.html";
+            return;
+        }
+        saveLoan(id, { available: true, borrowedBy: null, dueDate: null });
+        render();
+    }
+
+    function makeAdminReturnCell(book) {
+        const cell = makeElement("td");
+        if (!book.borrowedBy) {
+            cell.textContent = "\u2014";
+            return cell;
+        }
+        const button = makeElement("button", "Return");
+        button.type = "button";
+        button.setAttribute("aria-label", "Return " + book.title);
+        button.addEventListener("click", () => adminReturnBook(book.id));
+        cell.append(button);
+        return cell;
+    }
+
     /* ----- status and timer ----- */
     function getStatus(book) {
-        if (book.available) return "available";
+        if (!book.borrowedBy) return "available";
         return book.dueDate && Date.now() > Date.parse(book.dueDate) ? "overdue" : "borrowed";
     }
 
@@ -130,10 +136,10 @@
         const user = getUser();
         const mine = user && book.borrowedBy === user;
         const button = makeElement("button",
-            mine ? "Return Book" : book.available ? "Borrow Book" : "Unavailable");
+            mine ? "Return Book" : !book.borrowedBy ? "Borrow Book" : "Unavailable");
         button.type = "button";
         button.dataset.bookId = book.id;
-        button.disabled = !mine && !book.available;
+        button.disabled = !mine && Boolean(book.borrowedBy);
         button.addEventListener("click", () => (mine ? returnBook : borrowBook)(book.id));
         return button;
     }
@@ -168,33 +174,9 @@
         document.getElementById(id).textContent = value;
     }
 
-    function renderDashboard(list) {
-        const mine = getBooks().filter(b => !b.available && b.borrowedBy === getUser());
-        setText("stat-borrowed", mine.length);
-        setText("stat-overdue", mine.filter(b => getStatus(b) === "overdue").length);
-
-        list.replaceChildren(...mine.map(book => {
-            const status = getStatus(book);
-            const item = makeElement("article", "", "borrowed-item is-" + status);
-            const info = makeElement("div");
-            info.append(
-                makeElement("h3", book.title),
-                makeElement("p", book.author, "muted"),
-                makeElement("p", dueText(book), "due-info"),
-                makeBadge(status)
-            );
-            item.append(info, makeActionButton(book));
-            return item;
-        }));
-
-        if (!mine.length) {
-            list.append(makeElement("div", "You have no borrowed books.", "notice"));
-        }
-    }
-
     function renderAdmin(body) {
         const all = getBooks();
-        const free = all.filter(b => b.available).length;
+        const free = all.filter(b => !b.borrowedBy).length;
         setText("stat-total", all.length);
         setText("stat-available", free);
         setText("stat-borrowed", all.length - free);
@@ -207,29 +189,25 @@
                 makeElement("td", book.title),
                 makeElement("td", book.author),
                 makeElement("td", book.genre.join(", ")),
-                statusCell
+                statusCell,
+                makeAdminReturnCell(book)
             );
             return row;
         }));
     }
 
     const grid = document.getElementById("book-grid");
-    const list = document.getElementById("borrowed-list");
     const table = document.getElementById("admin-books");
 
     function render() {
         if (grid) renderCatalog(grid);
-        if (list) renderDashboard(list);
         if (table) renderAdmin(table);
     }
 
     async function start() {
-        const form = document.getElementById("login-form");
-        if (form) setUpLogin(form);
-        if (list && !getUser()) return goToLogin();
         setUpLogout();
 
-        const target = grid || list || table;
+        const target = grid || table;
         if (!target) return;
 
         try {
@@ -246,10 +224,7 @@
 
         render();
         setInterval(render, 60000);
-        window.addEventListener("storage", () => {
-            if (list && !getUser()) return goToLogin();
-            render();
-        });
+        window.addEventListener("storage", render);
     }
 
     start();
