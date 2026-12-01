@@ -1,14 +1,5 @@
 
-// ======================================================
-// STUDENT LIBRARY - BOOK BACKEND AND BOOK CARDS
-// ======================================================
 
-
-// ------------------------------------------------------
-// 1. LOCAL STORAGE AND BOOK ARRAYS
-// ------------------------------------------------------
-
-// Name used to store books in the browser.
 const BOOK_STORAGE_KEY = 'readingRoomBooks';
 
 // Main collection containing every book.
@@ -20,11 +11,7 @@ let borrowedBooks = [];
 let overdueBooks = [];
 
 
-// ------------------------------------------------------
-// 2. SAVE BOOKS
-// ------------------------------------------------------
 
-// Save the main book array into localStorage.
 function saveBooks() {
 
     localStorage.setItem(
@@ -35,11 +22,7 @@ function saveBooks() {
 }
 
 
-// ------------------------------------------------------
-// 3. GET SAVED BOOKS
-// ------------------------------------------------------
 
-// Retrieve books previously saved in localStorage.
 function getSavedBooks() {
 
     const savedBooks = localStorage.getItem(BOOK_STORAGE_KEY);
@@ -66,24 +49,17 @@ function getSavedBooks() {
 }
 
 
-// ------------------------------------------------------
-// 4. ORGANIZE BOOK ARRAYS
-// ------------------------------------------------------
 
-// Divide the main book collection into smaller arrays.
 function organizeBooks() {
 
-    // Books without a borrower are available.
     availableBooks = books.filter(book =>
         !book.borrowedBy
     );
 
-    // Books with a borrower are checked out.
     borrowedBooks = books.filter(book =>
         Boolean(book.borrowedBy)
     );
 
-    // Borrowed books past their due date are overdue.
     overdueBooks = books.filter(book =>
         book.borrowedBy &&
         book.dueDate &&
@@ -94,12 +70,7 @@ function organizeBooks() {
 }
 
 
-// ------------------------------------------------------
-// 5. INITIALIZE BOOK COLLECTION
-// ------------------------------------------------------
 
-// Load saved books or retrieve the original collection
-// from books.json if no saved collection exists.
 async function initializeBooks() {
 
     const savedBooks = getSavedBooks();
@@ -114,7 +85,6 @@ async function initializeBooks() {
 
         try {
 
-            // This works from both the homepage and pages folder.
             const jsonPath = window.location.pathname.includes('/pages/')
                 ? '../books.json'
                 : 'books.json';
@@ -145,17 +115,13 @@ async function initializeBooks() {
 
     }
 
-    // Organize the arrays after loading.
+
     organizeBooks();
 
 }
 
 
-// ------------------------------------------------------
-// 6. FIND A BOOK
-// ------------------------------------------------------
 
-// Find one book by its ID.
 function findBook(bookID) {
 
     return books.find(book =>
@@ -165,12 +131,7 @@ function findBook(bookID) {
 }
 
 
-// ------------------------------------------------------
-// 7. ESCAPE BOOK INFORMATION
-// ------------------------------------------------------
 
-// Prevent special HTML characters in book information
-// from being interpreted as HTML.
 function escapeHTML(value) {
 
     return String(value ?? '').replace(/[&<>"']/g, character => {
@@ -190,14 +151,9 @@ function escapeHTML(value) {
 }
 
 
-// ------------------------------------------------------
-// 8. CREATE A BOOK CARD
-// ------------------------------------------------------
 
-// Receives one book and returns the HTML for its card.
 function createBookCard(book) {
 
-    // Determine the book's availability.
     let status = 'Available';
     let statusClass = 'available';
 
@@ -221,7 +177,6 @@ function createBookCard(book) {
 
     }
 
-    // Get book information safely.
     const title = escapeHTML(book.title || 'Untitled Book');
     const author = escapeHTML(book.author || 'Unknown Author');
     const genre = escapeHTML(book.genre || 'Uncategorized');
@@ -229,11 +184,10 @@ function createBookCard(book) {
         book.description || 'No description available.'
     );
 
-    // Your JSON may use either image or imageUrl.
+ 
     const image = book.image || book.imageUrl || '';
 
-    // Build an image element when an image is provided.
-    // Otherwise, display a simple placeholder.
+
     const imageHTML = image
         ? `<img class="book-card-image"
                 src="${escapeHTML(image)}"
@@ -245,7 +199,7 @@ function createBookCard(book) {
            </div>`
         : `<div class="book-card-placeholder">${title}</div>`;
 
-    // Create a link to the book details page.
+
     const detailsLink = `pages/book.html?id=${encodeURIComponent(book.id)}`;
 
     return `
@@ -284,17 +238,11 @@ function createBookCard(book) {
 }
 
 
-// ------------------------------------------------------
-// 9. DISPLAY BOOK CARDS
-// ------------------------------------------------------
 
-// Takes a container ID and an array of books.
-// Creates a card for each book and displays it.
 function displayBookCards(containerID, bookArray = books) {
 
     const container = document.getElementById(containerID);
 
-    // Check whether the requested HTML container exists.
     if (!container) {
 
         console.warn(`Book container "${containerID}" was not found.`);
@@ -302,7 +250,6 @@ function displayBookCards(containerID, bookArray = books) {
 
     }
 
-    // Display a message if there are no books.
     if (!bookArray || bookArray.length === 0) {
 
         container.innerHTML = '<p>No books found.</p>';
@@ -310,7 +257,6 @@ function displayBookCards(containerID, bookArray = books) {
 
     }
 
-    // Generate the cards and insert them into the page.
     container.innerHTML = bookArray
         .map(book => createBookCard(book))
         .join('');
@@ -320,11 +266,7 @@ function displayBookCards(containerID, bookArray = books) {
 }
 
 
-// ------------------------------------------------------
-// 10. ADD A BOOK
-// ------------------------------------------------------
 
-// Add a new book to the main collection.
 function addBook(newBook) {
 
     if (
@@ -344,7 +286,6 @@ function addBook(newBook) {
 
     }
 
-    // New books begin as available.
     newBook.borrowedBy = null;
     newBook.dueDate = null;
 
@@ -353,7 +294,6 @@ function addBook(newBook) {
     saveBooks();
     organizeBooks();
 
-    // Refresh the homepage cards if the container exists.
     displayBookCards('home-grid');
 
     console.log('Book added successfully.');
@@ -361,11 +301,7 @@ function addBook(newBook) {
 }
 
 
-// ------------------------------------------------------
-// 11. BORROW A BOOK
-// ------------------------------------------------------
 
-// Mark a book as borrowed and give it a 14-day due date.
 function borrowBook(bookID, userName) {
 
     const book = findBook(bookID);
@@ -401,11 +337,7 @@ function borrowBook(bookID, userName) {
 }
 
 
-// ------------------------------------------------------
-// 12. RETURN A BOOK
-// ------------------------------------------------------
 
-// Remove the borrower and make the book available again.
 function returnBook(bookID) {
 
     const book = findBook(bookID);
@@ -437,11 +369,7 @@ function returnBook(bookID) {
 }
 
 
-// ------------------------------------------------------
-// 13. DELETE A BOOK
-// ------------------------------------------------------
 
-// Remove a book from the collection.
 function deleteBook(bookID) {
 
     if (!findBook(bookID)) {
@@ -465,11 +393,7 @@ function deleteBook(bookID) {
 }
 
 
-// ------------------------------------------------------
-// 14. VALIDATE BOOK ARRAYS
-// ------------------------------------------------------
 
-// Check whether all arrays contain valid data.
 function validateBookArrays() {
 
     const arrays = {
@@ -483,7 +407,6 @@ function validateBookArrays() {
 
     console.log('========== ARRAY VALIDATION ==========');
 
-    // Check that all four collections are arrays.
     for (const [name, array] of Object.entries(arrays)) {
 
         if (!Array.isArray(array)) {
@@ -503,7 +426,6 @@ function validateBookArrays() {
         return false;
     }
 
-    // Check that each book has an ID and title.
     const invalidBooks = books.filter(book =>
         !book ||
         book.id === undefined ||
@@ -518,7 +440,6 @@ function validateBookArrays() {
 
     }
 
-    // Compare category arrays against the main collection.
     const expectedAvailable = books.filter(book => !book.borrowedBy);
 
     const expectedBorrowed = books.filter(book => Boolean(book.borrowedBy));
@@ -558,11 +479,7 @@ function validateBookArrays() {
 }
 
 
-// ------------------------------------------------------
-// 15. DISPLAY BOOK INFORMATION
-// ------------------------------------------------------
 
-// Print all book collections in the browser console.
 function displayBookInformation() {
 
     console.log('All Books:', books);
@@ -576,13 +493,7 @@ function displayBookInformation() {
 }
 
 
-// ------------------------------------------------------
-// 16. START THE APPLICATION
-// ------------------------------------------------------
 
-// Wait for the HTML page to load.
-// Then load the books, organize arrays, validate them,
-// and display cards inside the homepage.
 document.addEventListener('DOMContentLoaded', async () => {
 
     console.log('Student Library JavaScript loaded.');
@@ -593,7 +504,6 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     displayBookInformation();
 
-    // Display all books inside the homepage grid.
     displayBookCards('home-grid');
 
     console.log('Student Library backend initialized.');
